@@ -281,3 +281,159 @@
     color: #f9ca24;
     text-shadow: 0 0 10px rgba(249, 202, 36, 0.4);
 }
+
+/* ==================== HUD Right Side ==================== */
+.hudRight {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+/* ==================== Difficulty Selection ==================== */
+.diffSection {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.diffTitle {
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.diffButtons {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.diffBtn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 6px;
+    border-radius: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    pointer-events: auto;
+}
+
+.diffBtn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.diffBtn:active {
+    transform: scale(0.96);
+}
+
+.diffBtnActive {
+    border-color: rgba(0, 255, 255, 0.5);
+    background: rgba(0, 255, 255, 0.08);
+    color: white;
+}
+
+.diffBtnActive[data-level="easy"] {
+    border-color: rgba(0, 200, 83, 0.6);
+    background: rgba(0, 200, 83, 0.1);
+}
+
+.diffBtnActive[data-level="medium"] {
+    border-color: rgba(255, 165, 0, 0.6);
+    background: rgba(255, 165, 0, 0.1);
+}
+
+.diffBtnActive[data-level="hard"] {
+    border-color: rgba(255, 56, 56, 0.6);
+    background: rgba(255, 56, 56, 0.1);
+}
+
+.diffEmoji {
+    font-size: 22px;
+}
+
+.diffLabel {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.diffDesc {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+/* ==================== Difficulty Badge (HUD) ==================== */
+.diffBadge {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.diffBadge[data-level="easy"] {
+    color: #00c853;
+    border-color: rgba(0, 200, 83, 0.3);
+}
+
+.diffBadge[data-level="medium"] {
+    color: #ffa500;
+    border-color: rgba(255, 165, 0, 0.3);
+}
+
+.diffBadge[data-level="hard"] {
+    color: #ff3838;
+    border-color: rgba(255, 56, 56, 0.3);
+}
+
+/* ==================== Difficulty Badge Large (Game Over) ==================== */
+.diffBadgeLarge {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 6px 20px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.diffBadgeLarge[data-level="easy"] {
+    color: #00c853;
+    border-color: rgba(0, 200, 83, 0.4);
+}
+
+.diffBadgeLarge[data-level="medium"] {
+    color: #ffa500;
+    border-color: rgba(255, 165, 0, 0.4);
+}
+
+.diffBadgeLarge[data-level="hard"] {
+    color: #ff3838;
+    border-color: rgba(255, 56, 56, 0.4);
+}
+
+/* ==================== Menu Card Scroll (for small screens) ==================== */
+.menuCard {
+    max-height: 90vh;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.menuCard::-webkit-scrollbar {
+    display: none;
+}

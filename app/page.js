@@ -9,6 +9,7 @@ export default function Home() {
   const [score, setScore] = useState(0);
   const [coins, setCoins] = useState(0);
   const [highScore, setHighScore] = useState(0);
+  const [difficulty, setDifficulty] = useState('medium');
   const gameRef = useRef(null);
 
   const handleScoreChange = useCallback((newScore) => {
@@ -22,6 +23,14 @@ export default function Home() {
   const handleStateChange = useCallback((newState) => {
     setGameState(newState);
     if (newState === 'gameover' && gameRef.current) {
+      setHighScore(gameRef.current.highScore);
+    }
+  }, []);
+
+  const handleDifficultyChange = useCallback((level) => {
+    setDifficulty(level);
+    if (gameRef.current) {
+      gameRef.current.setDifficulty(level);
       setHighScore(gameRef.current.highScore);
     }
   }, []);
@@ -42,11 +51,15 @@ export default function Home() {
       />
 
       {gameState === 'playing' && (
-        <HUD score={score} coins={coins} />
+        <HUD score={score} coins={coins} difficulty={difficulty} />
       )}
 
       {gameState === 'menu' && (
-        <StartScreen onStart={handleStart} />
+        <StartScreen
+          onStart={handleStart}
+          difficulty={difficulty}
+          onDifficultyChange={handleDifficultyChange}
+        />
       )}
 
       {gameState === 'gameover' && (
@@ -54,7 +67,9 @@ export default function Home() {
           score={score}
           coins={coins}
           highScore={highScore}
+          difficulty={difficulty}
           onRestart={handleStart}
+          onDifficultyChange={handleDifficultyChange}
         />
       )}
     </main>

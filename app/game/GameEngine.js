@@ -10,10 +10,55 @@ const GROUND_Y_RATIO = 0.75; // ground at 75% of canvas height
 const PLAYER_WIDTH = 40;
 const PLAYER_HEIGHT = 50;
 const SLIDE_HEIGHT = 25;
-const MIN_OBSTACLE_GAP = 280;
 const COIN_SIZE = 20;
 const POWERUP_SIZE = 28;
 const STAR_COUNT = 80;
+
+// --- Difficulty Presets ---
+const DIFFICULTY = {
+    easy: {
+        label: '초급',
+        baseSpeed: 3.5,
+        minObstacleGap: 380,     // wider gap between obstacles
+        obstacleGapRandom: 200,  // extra random gap
+        speedIncrease: 0.3,      // speed increase per 500 distance
+        speedIncreaseInterval: 800, // distance units between speed bumps
+        maxSpeedMultiplier: 1.8, // cap on speed
+        powerUpInterval: 350,    // faster power-up spawns
+        powerUpRandom: 200,
+        obstacleTypes: ['spike', 'block'],  // no flying obstacles
+        flyingChance: 0,
+        hitboxShrinkMultiplier: 1.3,  // extra generous hitboxes
+    },
+    medium: {
+        label: '중급',
+        baseSpeed: 5,
+        minObstacleGap: 300,
+        obstacleGapRandom: 150,
+        speedIncrease: 0.5,
+        speedIncreaseInterval: 500,
+        maxSpeedMultiplier: 2.5,
+        powerUpInterval: 500,
+        powerUpRandom: 300,
+        obstacleTypes: ['spike', 'block', 'flying'],
+        flyingChance: 0.25,
+        hitboxShrinkMultiplier: 1.0,
+    },
+    hard: {
+        label: '고급',
+        baseSpeed: 6.5,
+        minObstacleGap: 220,
+        obstacleGapRandom: 100,
+        speedIncrease: 0.7,
+        speedIncreaseInterval: 400,
+        maxSpeedMultiplier: 3.5,
+        powerUpInterval: 700,
+        powerUpRandom: 500,
+        obstacleTypes: ['spike', 'block', 'flying'],
+        flyingChance: 0.35,
+        hitboxShrinkMultiplier: 0.8,  // tighter hitboxes for experts
+    },
+};
 
 // --- Particle class ---
 class Particle {
@@ -153,10 +198,28 @@ class Player {
         if (this.boostTimer > 0) this.boostTimer--;
     }
 
-    getHitbox() {
-        const h = this.isSliding ? SLIDE_HEIGHT : PLAYER_HEIGHT;
-        const w = this.isSliding ? PLAYER_WIDTH + 10 : PLAYER_WIDTH;
-        return { x: this.x, y: this.isSliding ? this.groundY - h : this.y, width: w, height: h };
+    getHitbox(shrinkMult = 1.0) {
+        // Generously shrink hitbox so near-misses feel fair
+        const insetX = Math.round(8 * shrinkMult);  // sides
+        const insetTop = Math.round(12 * shrinkMult);  // head area
+        const insetBot = Math.round(6 * shrinkMult);   // feet
+        if (this.isSliding) {
+            const h = SLIDE_HEIGHT;
+            const w = PLAYER_WIDTH + 10;
+            const baseY = this.groundY - h;
+            return {
+                x: this.x + insetX,
+                y: baseY + 4,
+                width: w - insetX * 2,
+                height: h - 8,
+            };
+        }
+        return {
+            x: this.x + insetX,
+            y: this.y + insetTop,
+            width: PLAYER_WIDTH - insetX * 2,
+            height: PLAYER_HEIGHT - insetTop - insetBot,
+        };
     }
 
     draw(ctx) {
@@ -334,14 +397,41 @@ class Obstacle {
         ctx.restore();
     }
 
-    getHitbox() {
-        const shrink = 4;
-        return {
-            x: this.x + shrink,
-            y: this.y + shrink,
-            width: this.width - shrink * 2,
-            height: this.height - shrink * 2,
-        };
+    getHitbox(shrinkMult = 1.0) {
+        // Type-specific hitbox shrinking for fair collision
+        let shrinkX, shrinkY;
+        switch (this.type) {
+            case 'spike':
+                // Triangle shape: AABB has lots of empty corners
+                // Shrink heavily to match the visible triangle core
+                shrinkX = Math.round(this.width * 0.3 * shrinkMult);
+                shrinkY = Math.round(this.height * 0.25 * shrinkMult);
+                return {
+                    x: this.x + shrinkX,
+                    y: this.y + shrinkY,
+                    width: this.width - shrinkX * 2,
+                    height: this.height - shrinkY,  // only shrink top (pointy part)
+                };
+            case 'flying':
+                // UFO ellipse: shrink to inner body
+                shrinkX = Math.round(this.width * 0.15 * shrinkMult);
+                shrinkY = Math.round(this.height * 0.2 * shrinkMult);
+                return {
+                    x: this.x + shrinkX,
+                    y: this.y + shrinkY,
+                    width: this.width - shrinkX * 2,
+                    height: this.height - shrinkY * 2,
+                };
+            default: // block
+                shrinkX = Math.round(6 * shrinkMult);
+                shrinkY = Math.round(6 * shrinkMult);
+                return {
+                    x: this.x + shrinkX,
+                    y: this.y + shrinkY,
+                    width: this.width - shrinkX * 2,
+                    height: this.height - shrinkY * 2,
+                };
+        }
     }
 }
 
@@ -429,14 +519,18 @@ export default class GameEngine {
         this.height = canvas.height;
         this.groundY = Math.floor(this.height * GROUND_Y_RATIO);
 
+        // difficulty
+        this.difficulty = 'medium'; // 'easy' | 'medium' | 'hard'
+        this.diffConfig = DIFFICULTY.medium;
+
         // state
         this.state = 'menu'; // 'menu' | 'playing' | 'gameover'
         this.score = 0;
         this.distance = 0;
         this.coins = 0;
         this.highScore = 0;
-        this.gameSpeed = 5;
-        this.baseSpeed = 5;
+        this.gameSpeed = this.diffConfig.baseSpeed;
+        this.baseSpeed = this.diffConfig.baseSpeed;
 
         // objects
         this.player = new Player(this.groundY);
@@ -460,10 +554,31 @@ export default class GameEngine {
         this.onStateChange = null;
         this.onCoinsChange = null;
 
-        // load highscore
-        try { this.highScore = parseInt(localStorage.getItem('cosmicDashHigh') || '0'); } catch (e) { }
+        // load highscore per difficulty
+        this._loadHighScore();
 
         this._initStars();
+    }
+
+    _loadHighScore() {
+        try {
+            this.highScore = parseInt(localStorage.getItem(`cosmicDash_${this.difficulty}`) || '0');
+        } catch (e) { this.highScore = 0; }
+    }
+
+    _saveHighScore() {
+        try {
+            localStorage.setItem(`cosmicDash_${this.difficulty}`, String(this.highScore));
+        } catch (e) { }
+    }
+
+    setDifficulty(level) {
+        if (!DIFFICULTY[level]) return;
+        this.difficulty = level;
+        this.diffConfig = DIFFICULTY[level];
+        this.baseSpeed = this.diffConfig.baseSpeed;
+        this.gameSpeed = this.baseSpeed;
+        this._loadHighScore();
     }
 
     _initStars() {
@@ -489,6 +604,7 @@ export default class GameEngine {
         this.score = 0;
         this.distance = 0;
         this.coins = 0;
+        this.baseSpeed = this.diffConfig.baseSpeed;
         this.gameSpeed = this.baseSpeed;
         this.obstacles = [];
         this.coinItems = [];
@@ -500,6 +616,7 @@ export default class GameEngine {
         this.frameCount = 0;
 
         this.player = new Player(this.groundY);
+        this._loadHighScore();
 
         if (this.onStateChange) this.onStateChange('playing');
         if (this.onScoreChange) this.onScoreChange(0);
@@ -531,9 +648,14 @@ export default class GameEngine {
         if (this.state !== 'playing') return;
 
         this.frameCount++;
+        const dc = this.diffConfig;
 
-        // speed increase over time
-        this.gameSpeed = this.baseSpeed + Math.floor(this.distance / 500) * 0.5;
+        // speed increase over time (capped by difficulty)
+        const speedBumps = Math.floor(this.distance / dc.speedIncreaseInterval);
+        this.gameSpeed = Math.min(
+            this.baseSpeed + speedBumps * dc.speedIncrease,
+            this.baseSpeed * dc.maxSpeedMultiplier
+        );
         if (this.player.boostTimer > 0) this.gameSpeed *= 1.5;
 
         // player
@@ -550,11 +672,17 @@ export default class GameEngine {
         this.score = Math.floor(this.distance / 10);
         if (this.onScoreChange) this.onScoreChange(this.score);
 
-        // spawn obstacles
+        // spawn obstacles (gap controlled by difficulty)
         this.obstacleTimer += this.gameSpeed;
-        if (this.obstacleTimer > MIN_OBSTACLE_GAP + Math.random() * 150) {
-            const types = ['spike', 'block', 'flying'];
-            const type = types[Math.floor(Math.random() * types.length)];
+        if (this.obstacleTimer > dc.minObstacleGap + Math.random() * dc.obstacleGapRandom) {
+            // pick obstacle type based on difficulty
+            let type;
+            if (Math.random() < dc.flyingChance && dc.obstacleTypes.includes('flying')) {
+                type = 'flying';
+            } else {
+                const groundTypes = dc.obstacleTypes.filter(t => t !== 'flying');
+                type = groundTypes[Math.floor(Math.random() * groundTypes.length)];
+            }
             this.obstacles.push(new Obstacle(this.width + 50, this.groundY, type, this.height));
             this.obstacleTimer = 0;
         }
@@ -572,9 +700,9 @@ export default class GameEngine {
             this.coinTimer = 0;
         }
 
-        // spawn powerups (rare)
+        // spawn powerups (frequency controlled by difficulty)
         this.powerUpTimer++;
-        if (this.powerUpTimer > 600 + Math.random() * 400) {
+        if (this.powerUpTimer > dc.powerUpInterval + Math.random() * dc.powerUpRandom) {
             const types = ['shield', 'magnet', 'boost'];
             const type = types[Math.floor(Math.random() * types.length)];
             this.powerUps.push(new PowerUp(
@@ -601,15 +729,15 @@ export default class GameEngine {
         this.particles.forEach(p => p.update());
         this.particles = this.particles.filter(p => p.life > 0);
 
-        // collision: obstacles
-        const phb = this.player.getHitbox();
+        // collision: obstacles (hitboxes use difficulty shrink multiplier)
+        const shrinkMult = dc.hitboxShrinkMultiplier;
+        const phb = this.player.getHitbox(shrinkMult);
         for (const obs of this.obstacles) {
-            const ohb = obs.getHitbox();
+            const ohb = obs.getHitbox(shrinkMult);
             if (this._collides(phb, ohb)) {
                 if (this.player.isInvincible) {
-                    // destroy obstacle
                     this._spawnExplosion(obs.x + obs.width / 2, obs.y + obs.height / 2, '#00ffff');
-                    obs.x = -999;// remove
+                    obs.x = -999;
                     continue;
                 }
                 if (this.player.hasShield) {
@@ -618,7 +746,6 @@ export default class GameEngine {
                     obs.x = -999;
                     continue;
                 }
-                // game over
                 this._gameOver();
                 return;
             }
@@ -805,7 +932,7 @@ export default class GameEngine {
         this.state = 'gameover';
         if (this.score > this.highScore) {
             this.highScore = this.score;
-            try { localStorage.setItem('cosmicDashHigh', String(this.highScore)); } catch (e) { }
+            this._saveHighScore();
         }
         // explosion particles on player
         this._spawnExplosion(this.player.x + PLAYER_WIDTH / 2, this.player.y + PLAYER_HEIGHT / 2, '#ff3838');
