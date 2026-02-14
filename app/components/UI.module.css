@@ -1,0 +1,283 @@
+/* ==================== HUD ==================== */
+.hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 16px 20px;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.scoreBox {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.scoreLabel {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: rgba(0, 255, 255, 0.7);
+    font-weight: 600;
+}
+
+.scoreValue {
+    font-size: 28px;
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+    font-variant-numeric: tabular-nums;
+}
+
+.coinBox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(249, 202, 36, 0.3);
+    border-radius: 20px;
+    padding: 6px 14px;
+}
+
+.coinIcon {
+    font-size: 18px;
+}
+
+.coinValue {
+    font-size: 20px;
+    font-weight: 700;
+    color: #f9ca24;
+    text-shadow: 0 0 10px rgba(249, 202, 36, 0.4);
+}
+
+/* ==================== Overlay ==================== */
+.overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(6px);
+    z-index: 100;
+    animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* ==================== Menu Card ==================== */
+.menuCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 40px 36px;
+    border-radius: 24px;
+    background: linear-gradient(145deg, rgba(20, 20, 60, 0.95), rgba(45, 27, 105, 0.9));
+    border: 1px solid rgba(0, 255, 255, 0.15);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    max-width: 360px;
+    width: 90vw;
+    animation: cardSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cardSlideUp {
+    from {
+        transform: translateY(30px) scale(0.95);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+/* ==================== Title ==================== */
+.titleGlow {
+    text-align: center;
+}
+
+.title {
+    font-size: 48px;
+    font-weight: 900;
+    letter-spacing: 8px;
+    color: #00ffff;
+    text-shadow: 0 0 30px rgba(0, 255, 255, 0.6), 0 0 60px rgba(0, 255, 255, 0.3);
+    margin: 0;
+    line-height: 1;
+}
+
+.titleAccent {
+    font-size: 56px;
+    font-weight: 900;
+    letter-spacing: 12px;
+    background: linear-gradient(135deg, #ff6b9d, #ff3838, #f9ca24);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0;
+    line-height: 1;
+    filter: drop-shadow(0 0 20px rgba(255, 107, 157, 0.4));
+}
+
+.subtitle {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.7);
+    letter-spacing: 2px;
+}
+
+/* ==================== Buttons ==================== */
+.startBtn,
+.restartBtn {
+    padding: 14px 48px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.startBtn {
+    background: linear-gradient(135deg, #00ffff, #00b894);
+    color: #0a0a23;
+    box-shadow: 0 4px 20px rgba(0, 255, 255, 0.3);
+}
+
+.startBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 30px rgba(0, 255, 255, 0.5);
+}
+
+.startBtn:active {
+    transform: translateY(0) scale(0.97);
+}
+
+.restartBtn {
+    background: linear-gradient(135deg, #ff6b9d, #c44569);
+    color: white;
+    box-shadow: 0 4px 20px rgba(255, 107, 157, 0.3);
+}
+
+.restartBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 30px rgba(255, 107, 157, 0.5);
+}
+
+.restartBtn:active {
+    transform: translateY(0) scale(0.97);
+}
+
+/* ==================== Instructions ==================== */
+.instructions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.instructRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.65);
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 10px;
+}
+
+.instructIcon {
+    font-size: 20px;
+    width: 30px;
+    text-align: center;
+}
+
+/* ==================== Game Over ==================== */
+.gameOverTitle {
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: #ff3838;
+    text-shadow: 0 0 20px rgba(255, 56, 56, 0.5);
+    margin: 0;
+}
+
+.newRecord {
+    font-size: 16px;
+    font-weight: 700;
+    color: #f9ca24;
+    letter-spacing: 2px;
+    animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+.resultGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+}
+
+.resultItem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.resultItem:last-child {
+    grid-column: 1 / -1;
+}
+
+.resultLabel {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: 600;
+}
+
+.resultValue {
+    font-size: 24px;
+    font-weight: 800;
+    color: white;
+}
+
+.resultBest {
+    font-size: 24px;
+    font-weight: 800;
+    color: #f9ca24;
+    text-shadow: 0 0 10px rgba(249, 202, 36, 0.4);
+}

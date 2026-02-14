@@ -1,66 +1,62 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
+
+import { useState, useRef, useCallback } from 'react';
+import GameCanvas from './components/GameCanvas';
+import { HUD, StartScreen, GameOverScreen } from './components/UI';
 
 export default function Home() {
+  const [gameState, setGameState] = useState('menu'); // 'menu' | 'playing' | 'gameover'
+  const [score, setScore] = useState(0);
+  const [coins, setCoins] = useState(0);
+  const [highScore, setHighScore] = useState(0);
+  const gameRef = useRef(null);
+
+  const handleScoreChange = useCallback((newScore) => {
+    setScore(newScore);
+  }, []);
+
+  const handleCoinsChange = useCallback((newCoins) => {
+    setCoins(newCoins);
+  }, []);
+
+  const handleStateChange = useCallback((newState) => {
+    setGameState(newState);
+    if (newState === 'gameover' && gameRef.current) {
+      setHighScore(gameRef.current.highScore);
+    }
+  }, []);
+
+  const handleStart = useCallback(() => {
+    if (gameRef.current) {
+      gameRef.current.start();
+    }
+  }, []);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main style={{ width: '100vw', height: '100vh', overflow: 'hidden', position: 'relative' }}>
+      <GameCanvas
+        onScoreChange={handleScoreChange}
+        onCoinsChange={handleCoinsChange}
+        onStateChange={handleStateChange}
+        gameRef={gameRef}
+      />
+
+      {gameState === 'playing' && (
+        <HUD score={score} coins={coins} />
+      )}
+
+      {gameState === 'menu' && (
+        <StartScreen onStart={handleStart} />
+      )}
+
+      {gameState === 'gameover' && (
+        <GameOverScreen
+          score={score}
+          coins={coins}
+          highScore={highScore}
+          onRestart={handleStart}
         />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      )}
+    </main>
   );
 }
